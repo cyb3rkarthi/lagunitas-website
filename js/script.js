@@ -228,8 +228,13 @@ mm.add("(max-width: 768px)", () => {
     window.addEventListener("load", onLoadRefresh);
     window.addEventListener("resize", onResizeOrOrient);
     window.addEventListener("orientationchange", onResizeOrOrient);
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(onLoadRefresh);
+    if (document.fonts) {
+      if (document.fonts.ready) {
+        document.fonts.ready.then(onLoadRefresh);
+      }
+      if (document.fonts.addEventListener) {
+        document.fonts.addEventListener("loadingdone", onLoadRefresh);
+      }
     }
 
     return () => {
@@ -238,6 +243,9 @@ mm.add("(max-width: 768px)", () => {
       window.removeEventListener("load", onLoadRefresh);
       window.removeEventListener("resize", onResizeOrOrient);
       window.removeEventListener("orientationchange", onResizeOrOrient);
+      if (document.fonts && document.fonts.removeEventListener) {
+        document.fonts.removeEventListener("loadingdone", onLoadRefresh);
+      }
       document.documentElement.style.removeProperty("--bottle-top");
       document.documentElement.style.removeProperty("--bottle-left");
       page1.style.minHeight = "";
